@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<title>Streamkar Beans Calculator</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111}
+  .app{max-width:480px;margin:0 auto;padding:1rem;min-height:100vh}
+  .logo{text-align:center;padding:1.25rem 0 1rem}
+  .logo-title{font-size:22px;font-weight:600;color:#111;letter-spacing:0.01em}
+  .logo-sub{font-size:12px;color:#888;margin-top:4px}
+  .tabs{display:flex;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .tab{flex:1;padding:12px 8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;background:transparent;border:none;color:#888;transition:all 0.2s;letter-spacing:0.02em}
+  .tab.active{background:#111;color:#fff;border-radius:12px}
+  .card{background:#fff;border-radius:14px;padding:1.25rem;margin-bottom:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+  .field-label{font-size:12px;color:#666;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+  .input-row{display:flex;align-items:center;gap:8px;border:1.5px solid #e0e0e0;border-radius:10px;background:#fafafa;padding:0 14px;height:50px;transition:border-color 0.15s}
+  .input-row:focus-within{border-color:#111;background:#fff}
+  .input-pre{font-size:16px;color:#555;font-weight:600;flex-shrink:0;user-select:none}
+  .input-suf{font-size:13px;color:#999;flex-shrink:0;user-select:none}
+  .input-row input{flex:1;border:none;background:transparent;font-size:18px;color:#111;outline:none;min-width:0;padding:0;font-weight:500}
+  .input-row input::placeholder{color:#ccc;font-weight:400;font-size:15px}
+  .input-row input::-webkit-inner-spin-button,.input-row input::-webkit-outer-spin-button{-webkit-appearance:none}
+  .calc-btn{width:100%;padding:15px;background:#111;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;letter-spacing:0.02em;transition:opacity 0.15s;margin-top:2px}
+  .calc-btn:active{opacity:0.8}
+  .result-card{background:#fff;border-radius:14px;padding:1.25rem;margin-top:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f0}
+  .result-row:last-child{border-bottom:none}
+  .result-label{font-size:13px;color:#777}
+  .result-value{font-size:14px;font-weight:600;color:#111;text-align:right}
+  .total-box{background:#111;border-radius:12px;padding:1.25rem;margin-top:1rem;text-align:center}
+  .total-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+  .total-value{font-size:32px;font-weight:700;color:#fff;letter-spacing:-0.01em}
+  .total-sub{font-size:12px;color:#888;margin-top:5px}
+  .profit-box{background:#f0faf4;border:1.5px solid #c3e6cb;border-radius:12px;padding:1rem;margin-top:0.875rem}
+  .profit-title{font-size:11px;color:#2d6a4f;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:10px}
+  .profit-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #d4edda}
+  .profit-row:last-child{border-bottom:none}
+  .profit-label{font-size:12px;color:#555}
+  .profit-value{font-size:13px;font-weight:600;color:#111}
+  .profit-final{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px;border-top:1.5px solid #b7dfc5}
+  .profit-final-label{font-size:13px;font-weight:700;color:#2d6a4f}
+  .profit-final-value{font-size:22px;font-weight:700;color:#1b5e35}
+  .slab-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:100px;background:#e8f5e9;color:#2e7d32;font-weight:700;margin-left:6px;vertical-align:middle}
+  .hidden{display:none}
+  .error{font-size:13px;color:#c62828;margin-top:8px;padding:10px 12px;background:#ffebee;border-radius:8px;border-left:3px solid #e53935}
+  .pkg-label{font-size:11px;color:#999;margin:1.1rem 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em}
+  .pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .pkg-btn{padding:9px 4px;border:1.5px solid #e8e8e8;border-radius:10px;background:#fafafa;font-size:11px;color:#777;cursor:pointer;text-align:center;line-height:1.5;transition:all 0.15s}
+  .pkg-btn:active{background:#f0f0f0;border-color:#bbb}
+  .pkg-btn strong{display:block;font-size:14px;font-weight:700;color:#111;margin-bottom:1px}
+  .pkg-btn .beans-count{font-size:10px;color:#555}
+  .pkg-btn .profit-tag{font-size:10px;color:#2e7d32;font-weight:600;display:block;margin-top:2px}
+  .section-divider{height:1px;background:#f0f0f0;margin:0.5rem 0}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="logo">
+    <div class="logo-title">🫘 Streamkar Beans</div>
+    <div class="logo-sub">Offline Recharge Calculator · India</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-inr" onclick="switchTab('inr')">₹ INR → Beans</button>
+    <button class="tab" id="tab-beans" onclick="switchTab('beans')">Beans → ₹ INR</button>
+  </div>
+
+  <!-- INR to Beans Panel -->
+  <div id="panel-inr">
+    <div class="card">
+      <div class="field-label">Customer Pays (INR)</div>
+      <div class="input-row">
+        <span class="input-pre">₹</span>
+        <input type="number" id="inr-input" placeholder="Enter amount" inputmode="numeric" oninput="clearResult('inr')">
+      </div>
+      <div id="inr-error" class="error hidden"></div>
+
+      <div class="pkg-label">Quick Pick — Fixed Packages</div>
+      <div class="pkg-grid" id="pkg-grid-inr"></div>
+    </div>
+
+    <button class="calc-btn" onclick="calcINR()">Calculate Beans →</button>
+
+    <div id="inr-result" class="hidden">
+      <div class="result-card">
+        <div class="result-row">
+          <span class="result-label">Customer pays</span>
+          <span class="result-value" id="r-inr-paid"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">USD equivalent (÷ 74)</span>
+          <span class="result-value" id="r-usd"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Base beans (× 8000)</span>
+          <span class="result-value" id="r-base"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Bonus slab <span id="r-slab-badge" class="slab-badge"></span></span>
+          <span class="result-value" id="r-extra"></span>
+        </div>
+
+        <div class="total-box">
+          <div class="total-label">Total Beans to Give Customer</div>
+          <div class="total-value" id="r-total"></div>
+          <div class="total-sub" id="r-note"></div>
+        </div>
+      </div>
+
+      <div class="profit-box">
+        <div class="profit-title">💰 Your Profit Breakdown</div>
+        <div class="profit-row">
+          <span class="profit-label">You receive from customer</span>
+          <span class="profit-value" id="p-received"></span>
+        </div>
+        <div class="profit-row">
+          <span class="profit-label">Your cost (@ ₹72 flat rate)</span>
+          <span class="profit-value" id="p-cost"></span>
+        </div>
+        <div class="profit-final">
+          <span class="profit-final-label">Net Profit</span>
+          <span class="profit-final-value" id="p-profit"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beans to INR Panel -->
+  <div id="panel-beans" class="hidden">
+    <div class="card">
+      <div class="field-label">Customer Wants (Beans)</div>
+      <div class="input-row">
+        <input type="number" id="beans-input" placeholder="Enter beans amount" inputmode="numeric" oninput="clearResult('beans')">
+        <span class="input-suf">beans</span>
+      </div>
+      <div id="beans-error" class="error hidden"></div>
+    </div>
+
+    <button class="calc-btn" onclick="calcBeans()">Calculate Amount →</button>
+
+    <div id="beans-result" class="hidden">
+      <div class="result-card">
+        <div class="result-row">
+          <span class="result-label">Beans requested</span>
+          <span class="result-value" id="b-beans"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Bonus slab applied</span>
+          <span class="result-value" id="b-slab"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Base beans needed</span>
+          <span class="result-value" id="b-base"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">USD required (÷ 8000)</span>
+          <span class="result-value" id="b-usd"></span>
+        </div>
+
+        <div class="total-box">
+          <div class="total-label">Amount Customer Should Pay</div>
+          <div class="total-value" id="b-inr"></div>
+          <div class="total-sub" id="b-note"></div>
+        </div>
+      </div>
+
+      <div class="profit-box">
+        <div class="profit-title">💰 Your Profit Breakdown</div>
+        <div class="profit-row">
+          <span class="profit-label">You receive from customer</span>
+          <span class="profit-value" id="b-received"></span>
+        </div>
+        <div class="profit-row">
+          <span class="profit-label">Your cost (@ ₹72 flat rate)</span>
+          <span class="profit-value" id="b-cost"></span>
+        </div>
+        <div class="profit-final">
+          <span class="profit-final-label">Net Profit</span>
+          <span class="profit-final-value" id="b-profit"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PACKAGES = [
+  {inr:500,  total:54000},
+  {inr:1000, total:108000},
+  {inr:2000, total:216000},
+  {inr:3000, total:324000},
+  {inr:4000, total:432000},
+  {inr:5000, total:540000},
+  {inr:6000, total:648000},
+  {inr:7400, total:812000},
+  {inr:10000,total:1097000},
+  {inr:14800,total:1632000},
+  {inr:20000,total:2205000},
+  {inr:22200,total:2472000},
+];
+
+function getExtraPct(inr) {
+  if (inr >= 22200) return 3;
+  if (inr >= 14800) return 2;
+  if (inr >= 7400)  return 1.5;
+  return 0;
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('en-IN');
+}
+
+function switchTab(t) {
+  document.getElementById('tab-inr').classList.toggle('active', t === 'inr');
+  document.getElementById('tab-beans').classList.toggle('active', t === 'beans');
+  document.getElementById('panel-inr').classList.toggle('hidden', t !== 'inr');
+  document.getElementById('panel-beans').classList.toggle('hidden', t !== 'beans');
+}
+
+function clearResult(panel) {
+  document.getElementById(panel === 'inr' ? 'inr-result' : 'beans-result').classList.add('hidden');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function hideError(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function calcINR() {
+  hideError('inr-error');
+  const inr = parseFloat(document.getElementById('inr-input').value);
+  if (!inr || inr <= 0) { showError('inr-error', 'Please enter a valid INR amount.'); return; }
+
+  const usd    = inr / 74;
+  const base   = usd * 8000;
+  const pct    = getExtraPct(inr);
+  const extra  = base * (pct / 100);
+  const total  = base + extra;
+  const cost   = usd * 72;
+  const profit = inr - cost;
+
+  document.getElementById('r-inr-paid').textContent   = '₹' + fmt(inr);
+  document.getElementById('r-usd').textContent         = '$' + usd.toFixed(4);
+  document.getElementById('r-base').textContent        = fmt(base) + ' beans';
+  document.getElementById('r-slab-badge').textContent  = pct + '%';
+  document.getElementById('r-extra').textContent       = pct === 0 ? 'No bonus' : '+' + fmt(extra) + ' beans';
+  document.getElementById('r-total').textContent       = fmt(total);
+
+  const match = PACKAGES.find(p => p.inr === Math.round(inr));
+  document.getElementById('r-note').textContent = match
+    ? 'Fixed package · chart total: ' + fmt(match.total)
+    : 'Custom amount · calculated @ ₹74/$ rate';
+
+  document.getElementById('p-received').textContent = '₹' + fmt(inr);
+  document.getElementById('p-cost').textContent     = '₹' + fmt(cost) + ' ($' + usd.toFixed(2) + ' × ₹72)';
+  document.getElementById('p-profit').textContent   = '₹' + fmt(profit);
+
+  document.getElementById('inr-result').classList.remove('hidden');
+}
+
+function calcBeans() {
+  hideError('beans-error');
+  const totalBeans = parseFloat(document.getElementById('beans-input').value);
+  if (!totalBeans || totalBeans <= 0) { showError('beans-error', 'Please enter a valid beans amount.'); return; }
+
+  const slabs = [
+    { minInr: 22200, pct: 3   },
+    { minInr: 14800, pct: 2   },
+    { minInr: 7400,  pct: 1.5 },
+    { minInr: 0,     pct: 0   }
+  ];
+
+  let result = null;
+  for (let s of slabs) {
+    const pct      = s.pct;
+    const baseBeans = totalBeans / (1 + pct / 100);
+    const usd      = baseBeans / 8000;
+    const inr      = usd * 74;
+    if (inr >= s.minInr) {
+      result = { inr, usd, baseBeans, pct, extra: totalBeans - baseBeans };
+      break;
+    }
+  }
+
+  if (!result) { showError('beans-error', 'Could not resolve. Try a different beans amount.'); return; }
+
+  const cost   = result.usd * 72;
+  const profit = result.inr - cost;
+
+  document.getElementById('b-beans').textContent    = fmt(totalBeans) + ' beans';
+  document.getElementById('b-slab').textContent     = result.pct === 0 ? 'No bonus (below ₹7,400)' : result.pct + '% extra bonus';
+  document.getElementById('b-base').textContent     = fmt(result.baseBeans) + ' beans';
+  document.getElementById('b-usd').textContent      = '$' + result.usd.toFixed(2);
+  document.getElementById('b-inr').textContent      = '₹' + fmt(result.inr);
+  document.getElementById('b-note').textContent     = 'Base beans ÷ 8000 × ₹74 · ' + result.pct + '% bonus included';
+
+  document.getElementById('b-received').textContent = '₹' + fmt(result.inr);
+  document.getElementById('b-cost').textContent     = '₹' + fmt(cost) + ' ($' + result.usd.toFixed(2) + ' × ₹72)';
+  document.getElementById('b-profit').textContent   = '₹' + fmt(profit);
+
+  document.getElementById('beans-result').classList.remove('hidden');
+}
+
+// Build quick-pick package grid
+const grid = document.getElementById('pkg-grid-inr');
+PACKAGES.forEach(p => {
+  const usd    = p.inr / 74;
+  const profit = p.inr - (usd * 72);
+  const btn    = document.createElement('button');
+  btn.className = 'pkg-btn';
+  btn.innerHTML =
+    '<strong>₹' + fmt(p.inr) + '</strong>' +
+    '<span class="beans-count">' + fmt(p.total) + ' beans</span>' +
+    '<span class="profit-tag">profit ₹' + fmt(profit) + '</span>';
+  btn.onclick = () => {
+    document.getElementById('inr-input').value = p.inr;
+    calcINR();
+  };
+  grid.appendChild(btn);
+});
+</script>
+</body>
+</html>
